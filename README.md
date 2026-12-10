@@ -1,1 +1,47 @@
-# Anti-DPI-by-pozoroff
+# Pozorof Anti-DPI для Windows
+
+Приложение для прямого подключения к YouTube и Discord. При первом включении оно подбирает профиль, а затем проверяет связь каждые 15 минут. Пока оба сервиса отвечают, фильтр продолжает работать без перезапуска.
+
+**[Скачать v0.5 для Windows 10 и 11 x64 · ZIP, 24,5 МБ](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/raw/main/downloads/Pozorof-Anti-DPI-Windows-x64-v0.5.zip)** · [Контрольная сумма SHA-256](downloads/Pozorof-Anti-DPI-Windows-x64-v0.5.sha256.txt)
+
+<img src="docs/window.png" width="530" alt="Окно Pozorof Anti-DPI с автоматическим выбором профиля и проверкой двух сервисов">
+
+*На скриншоте показаны демонстрационные значения задержки.*
+
+## Первый запуск
+
+1. Распакуйте ZIP целиком. Оставьте папки `engine` и `_internal` рядом с `PozorofAntiDPI.exe`.
+2. Запустите `PozorofAntiDPI.exe`. Для сетевого драйвера WinDivert нужны права администратора. Интерфейс использует Microsoft Edge WebView2 Runtime.
+3. Оставьте режим «Авто», включите фильтр и дождитесь окончания проверки. При первом подборе возможны краткие перерывы связи.
+
+Приложение работает через текущее подключение. Оно не скрывает ваш IP-адрес. Активный VPN или системный прокси может повлиять на результат проверки.
+
+## Как выбирается профиль
+
+- При первом включении приложение проверяет **Standard**, **Split**, **Split+** и **Disorder**. Оно запоминает первый профиль, с которым оба сайта ответили успешно.
+- При следующих включениях сразу запускается сохранённый профиль. Имя хранится в `%LOCALAPPDATA%\PozorofAntiDPI\last-profile.txt`.
+- Если проверка не удалась, приложение повторяет её через секунду. После двух ошибок подряд оно ищет замену до первого успешного результата. Если ни один профиль не подошёл, возвращается исходный.
+- Ручной выбор закрепляет профиль до смены режима или закрытия приложения. После перезапуска выбран режим «Авто», фильтр выключен.
+
+«Проверить связь» отправляет HTTPS-запросы HEAD к `www.youtube.com` и `discord.com`. Успешными считаются ответы HTTP 200–399. Время в миллисекундах показывает задержку запроса. Для проверки воспроизведения видео или голосового чата откройте сам сервис.
+
+## Диагностика
+
+Нажмите «Записать лог», воспроизведите проблему, остановите запись и откройте «Папка логов». Журнал содержит время, профиль, состояние фильтра и системного прокси, результаты проверок и ошибки. По умолчанию запись выключена. Файлы остаются на компьютере в `%LOCALAPPDATA%\PozorofAntiDPI\logs` до удаления вручную.
+
+## Тесты и сборка
+
+Исходники приложения находятся в [anti_dpi_windows](anti_dpi_windows). Для запуска тестов после установки зависимостей выполните `python anti_dpi_windows/test_auto.py`. Тесты моделируют ответы сервисов и работу движка. Лицензии сторонних компонентов и исходники распространяемых зависимостей находятся в папках `licenses` и `third-party-source` внутри ZIP.
+
+
+Для сборки интерфейса нужны Python x64, `pywebview==6.2.1` и `PyInstaller==6.22.3`. Из корня репозитория запустите:
+
+```powershell
+python -m pip install pywebview==6.2.1 pyinstaller==6.22.3
+python -m PyInstaller --icon anti_dpi_windows/pozorof.ico --onedir --windowed --uac-admin --name PozorofAntiDPI --add-data "anti_dpi_windows/ui;ui" --add-data "web/assets/pozorof-favicon.png;brand" --add-data "web/assets/russo-one.woff2;brand" anti_dpi_windows/app.py
+```
+
+Создайте папку `engine` рядом с `PozorofAntiDPI.exe` и разместите в ней `winws2.exe` и `cygwin1.dll` из `binaries/windows-x86_64` архива [Zapret 2 v1.0.8](https://github.com/bol-van/zapret2/releases/tag/v1.0.8), а также `lua/zapret-lib.lua` и `lua/zapret-antidpi.lua` из того же архива. Добавьте `WinDivert.dll` и `WinDivert64.sys` из каталога `x64` [WinDivert v2.2.2](https://github.com/basil00/WinDivert/releases/tag/v2.2.2). Для распространения приложите лицензии и исходники распространяемых компонентов.
+
+Скопируйте `windivert_part.quic_initial_ietf.txt` и `windivert_part.discord_media.txt` из `init.d/windivert.filter.examples` Zapret 2 в `engine/filters`. Файл `files/fake/quic_initial_www_google_com.bin` скопируйте в `engine/files`.
+
