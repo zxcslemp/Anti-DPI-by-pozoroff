@@ -2,7 +2,9 @@
 
 Приложение для прямого подключения к YouTube и Discord. При первом включении оно подбирает профиль, а затем проверяет связь каждые 15 минут. Пока оба сервиса отвечают, фильтр продолжает работать без перезапуска.
 
-**[Скачать v0.5 для Windows 10 и 11 x64 · ZIP, 24,5 МБ](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/raw/main/downloads/Pozorof-Anti-DPI-Windows-x64-v0.5.zip)** · [Контрольная сумма SHA-256](downloads/Pozorof-Anti-DPI-Windows-x64-v0.5.sha256.txt)
+**[Скачать установщик для Windows 10 и 11 x64 (.exe)](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/releases/download/v0.5/Pozorof-Anti-DPI-Setup-x64.exe)** · [Релиз v0.5 и контрольные суммы](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/releases/tag/v0.5)
+
+[Версия без установки · ZIP, 24,5 МБ](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/raw/main/downloads/Pozorof-Anti-DPI-Windows-x64-v0.5.zip) · [SHA-256 архива](downloads/Pozorof-Anti-DPI-Windows-x64-v0.5.sha256.txt)
 
 <img src="docs/window.png" width="530" alt="Окно Pozorof Anti-DPI с автоматическим выбором профиля и проверкой двух сервисов">
 
@@ -10,8 +12,8 @@
 
 ## Первый запуск
 
-1. Распакуйте ZIP целиком. Оставьте папки `engine` и `_internal` рядом с `PozorofAntiDPI.exe`.
-2. Запустите `PozorofAntiDPI.exe`. Для сетевого драйвера WinDivert нужны права администратора. Интерфейс использует Microsoft Edge WebView2 Runtime.
+1. Закройте предыдущую версию и запустите скачанный установщик. Он создаст ярлыки на рабочем столе и в меню «Пуск». Установщик не подписан цифровой подписью.
+2. Оставьте отметку «Запустить Pozorof Anti-DPI» и нажмите «Готово». Для сетевого драйвера WinDivert нужны права администратора. Интерфейс использует Microsoft Edge WebView2 Runtime.
 3. Оставьте режим «Авто», включите фильтр и дождитесь окончания проверки. При первом подборе возможны краткие перерывы связи.
 
 Приложение работает через текущее подключение. Оно не скрывает ваш IP-адрес. Активный VPN или системный прокси может повлиять на результат проверки.
@@ -44,4 +46,3 @@ python -m PyInstaller --icon anti_dpi_windows/pozorof.ico --onedir --windowed --
 Создайте папку `engine` рядом с `PozorofAntiDPI.exe` и разместите в ней `winws2.exe` и `cygwin1.dll` из `binaries/windows-x86_64` архива [Zapret 2 v1.0.8](https://github.com/bol-van/zapret2/releases/tag/v1.0.8), а также `lua/zapret-lib.lua` и `lua/zapret-antidpi.lua` из того же архива. Добавьте `WinDivert.dll` и `WinDivert64.sys` из каталога `x64` [WinDivert v2.2.2](https://github.com/basil00/WinDivert/releases/tag/v2.2.2). Для распространения приложите лицензии и исходники распространяемых компонентов.
 
 Скопируйте `windivert_part.quic_initial_ietf.txt` и `windivert_part.discord_media.txt` из `init.d/windivert.filter.examples` Zapret 2 в `engine/filters`. Файл `files/fake/quic_initial_www_google_com.bin` скопируйте в `engine/files`.
-
