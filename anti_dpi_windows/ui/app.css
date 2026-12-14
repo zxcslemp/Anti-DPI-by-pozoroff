@@ -30,8 +30,8 @@ p{margin-top:5px}
 #power[aria-checked=true]:after{transform:translateX(28px);background:var(--bg)}
 .line{height:56px}
 .line:first-of-type{border-bottom:1px solid var(--line)}
-select{padding:6px 8px;background:var(--bar);border:1px solid var(--line);font-size:14px;min-width:120px}
-#current{margin-left:auto;margin-right:12px}
+select{padding:6px 8px;background:var(--bar);border:1px solid var(--line);font-size:14px;width:185px}
+#current{margin-left:auto;margin-right:12px;font-size:13px}
 #check{color:var(--accent);font-size:14px;font-weight:500}
 article{height:52px;gap:14px}
 article svg{width:25px;height:25px}

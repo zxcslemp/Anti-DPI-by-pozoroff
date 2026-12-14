@@ -12,7 +12,15 @@ function render(s) {
   $("power").setAttribute("aria-checked", String(s.active));
   $("state").textContent = s.active ? "Фильтр включён" : "Фильтр выключен";
   const list = $("profile");
-  if (!list.options.length) s.modes.forEach(m => list.add(new Option(m,m)));
+  if (!list.options.length) {
+    const pairs = document.createElement("optgroup");
+    pairs.label = "YouTube / Discord";
+    for (const mode of s.modes) {
+      (mode.includes(" / ") ? pairs : list).append(new Option(mode, mode));
+    }
+    list.append(pairs);
+  }
+  list.title = "В паре первый режим для YouTube, второй для Discord";
   if (list.value !== s.mode) list.value = s.mode;
   list.disabled = false;
   $("current").textContent = s.active && s.mode === "Авто" ? s.profile : "";

@@ -19,7 +19,7 @@ from pathlib import Path
 
 import webview
 
-from engine import Engine, EngineError, PROFILES
+from engine import BASE_PROFILES, Engine, EngineError, PROFILES
 
 
 TITLE = "Pozorof Anti-DPI"
@@ -86,8 +86,23 @@ def measure():
         return dict(zip(TARGETS, workers.map(_probe, TARGETS.values()), strict=True))
 
 
+def reachable(report, site):
+    return 200 <= report.get(site, {}).get("code", 0) < 400
+
+
 def healthy(report):
-    return all(200 <= report.get(site, {}).get("code", 0) < 400 for site in TARGETS)
+    return all(reachable(report, site) for site in TARGETS)
+
+
+def candidates(original, auto, partial, working):
+    first = [original] + [n for n in BASE_PROFILES if n != original and auto]
+    yield from first
+    if not auto or working:
+        return
+    # Try combinations only when each service worked on a different base profile.
+    for name, (yt, dc) in PROFILES.items():
+        if name not in first and yt in partial["youtube"] and dc in partial["discord"]:
+            yield name
 
 
 class App:
@@ -149,7 +164,7 @@ class App:
                     self._file = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=folder,
                         prefix=datetime.now().strftime("test-%Y%m%d-%H%M%S-"), suffix=".log", delete=False)
                     self._last_log = Path(self._file.name)
-                    self._record("start", version="0.5", profile=self._profile, active=self._engine.running, proxy=_system_proxy_enabled())
+                    self._record("start", version="0.6", profile=self._profile, active=self._engine.running, proxy=_system_proxy_enabled())
                 except (KeyError, OSError):
                     self._log_error = True
             elif not enabled:
@@ -221,20 +236,20 @@ class App:
             original = self._profile
             auto = self._expected_running and self._mode == "Авто"
             initial = auto and not self._saved
-            order = [original] + [n for n in PROFILES if n != original and auto]
+            partial = {site: set() for site in TARGETS}
             self._progress = "Проверка…"
             self._message = ""
         started = time.monotonic()
         original_report = {}
         working = {}
         try:
-            for index, name in enumerate(order, 1):
+            for index, name in enumerate(candidates(original, auto, partial, working), 1):
                 with self._lock:
                     if epoch != self._epoch:
                         return
                     self._progress = f"Проверка · {name}" if auto else "Проверка…"
-                    if initial:
-                        self._progress = f"Первый подбор · {index}/{len(order)} · {name}"
+                    if initial and name in BASE_PROFILES:
+                        self._progress = f"Первый подбор · {index}/{len(BASE_PROFILES)} · {name}"
                     if auto and (name != self._profile or not self._engine.running):
                         try:
                             self._switch(name)
@@ -258,8 +273,12 @@ class App:
                             return
                         if not self._engine.running:
                             break
+                        if name in BASE_PROFILES:
+                            for site in TARGETS:
+                                if reachable(report, site):
+                                    partial[site].add(name)
                         if healthy(report):
-                            if initial:
+                            if initial and name in BASE_PROFILES:
                                 working[name] = report
                                 break
                             self._report = report

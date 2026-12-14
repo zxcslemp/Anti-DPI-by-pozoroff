@@ -8,10 +8,13 @@ import time
 from ctypes import wintypes
 
 
-DOMAINS = (
+YOUTUBE = (
     "youtube.com", "youtube-nocookie.com", "youtu.be", "googlevideo.com", "ytimg.com",
+)
+DISCORD = (
     "discord.com", "discord.gg", "discordapp.com", "discordapp.net", "discord.media", "discordcdn.com",
 )
+DOMAINS = YOUTUBE + DISCORD
 ENGINE_FILES = (
     "winws2.exe", "WinDivert64.sys", "WinDivert.dll", "cygwin1.dll",
     "lua/zapret-lib.lua", "lua/zapret-antidpi.lua",
@@ -25,7 +28,7 @@ class EngineError(RuntimeError):
     pass
 
 
-PROFILES = {
+BASE_PROFILES = {
     "Standard": "multidisorder:pos=1,midsld",
     "Split": "multisplit:pos=midsld",
     "Split+": "multisplit:pos=1,midsld",
@@ -33,7 +36,27 @@ PROFILES = {
 }
 
 
+# The first mode targets YouTube, the second Discord. Keep saved v0.5 names valid.
+PROFILES = {name: (name, name) for name in BASE_PROFILES}
+PROFILES.update({
+    f"{yt} / {dc}": (yt, dc)
+    for yt in BASE_PROFILES for dc in BASE_PROFILES if yt != dc
+})
+
+
+def _tls_rule(domains, mode):
+    hosts = f"--hostlist-domains={','.join(domains)}"
+    return [
+        "--filter-tcp=443", "--filter-l7=tls", hosts, "--out-range=-d10",
+        "--payload=tls_client_hello",
+        "--lua-desync=fake:blob=fake_default_tls:tcp_md5:repeats=11:tls_mod=rnd,dupsid,sni=www.google.com",
+        "--lua-desync=" + BASE_PROFILES[mode], "--new",
+    ]
+
+
 def engine_command(engine, profile="Standard"):
+    yt, dc = PROFILES[profile]
+    tls = _tls_rule(DOMAINS, yt) if yt == dc else _tls_rule(YOUTUBE, yt) + _tls_rule(DISCORD, dc)
     hosts = f"--hostlist-domains={','.join(DOMAINS)}"
     return [
         str(engine / "winws2.exe"), "--wf-l3=ipv4,ipv6", "--wf-tcp-out=443",
@@ -41,10 +64,7 @@ def engine_command(engine, profile="Standard"):
         "--wf-raw-part=@filters/windivert_part.quic_initial_ietf.txt",
         "--wf-raw-part=@filters/windivert_part.discord_media.txt",
         "--blob=quic_google:files/quic_initial_www_google_com.bin",
-        "--filter-tcp=443", "--filter-l7=tls", hosts, "--out-range=-d10",
-        "--payload=tls_client_hello",
-        "--lua-desync=fake:blob=fake_default_tls:tcp_md5:repeats=11:tls_mod=rnd,dupsid,sni=www.google.com",
-        "--lua-desync=" + PROFILES[profile], "--new",
+        *tls,
         "--filter-udp=443", "--filter-l7=quic", hosts, "--payload=quic_initial",
         "--lua-desync=fake:blob=quic_google:repeats=11", "--new",
         "--filter-l7=discord", "--payload=discord_ip_discovery",

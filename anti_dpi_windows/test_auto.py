@@ -4,7 +4,7 @@ import os
 from unittest.mock import patch, Mock
 from pathlib import Path
 import app
-from engine import PROFILES, EngineError, engine_command
+from engine import BASE_PROFILES, DISCORD, YOUTUBE, PROFILES, EngineError, engine_command
 
 
 def result(delay, code=200):
@@ -116,7 +116,35 @@ class AutoTests(unittest.TestCase):
         self.assertTrue(self.engine.running)
 
     def test_distinct(self):
-        self.assertEqual(len({tuple(engine_command(Path("."), name)) for name in PROFILES}), 4)
+        self.assertEqual(len({tuple(engine_command(Path("."), name)) for name in PROFILES}), 16)
+
+    def test_pairs_keep_services_separate(self):
+        for name, (yt, dc) in PROFILES.items():
+            if yt == dc:
+                continue
+            command = engine_command(Path("."), name)
+            for domains, mode in ((YOUTUBE, yt), (DISCORD, dc)):
+                start = command.index("--hostlist-domains=" + ",".join(domains))
+                self.assertIn("--lua-desync=" + BASE_PROFILES[mode], command[start:command.index("--new", start)])
+            self.assertEqual(command[command.index("--filter-udp=443"):],
+                             engine_command(Path("."))[engine_command(Path(".")).index("--filter-udp=443"):])
+
+    def test_pair_fallback_and_reopen(self):
+        self.client._saved = None
+        discord_only = result(90, 403)
+        youtube_only = {"youtube": {"code": 200}, "discord": {"code": 403}}
+        self.assertEqual(self.scan([discord_only, youtube_only, {}, {}, result(40)]), 5)
+        self.assertEqual(self.client._profile, "Split / Standard")
+        self.assertEqual(app.App(Path("."))._saved, "Split / Standard")
+        self.engine.start.reset_mock()
+        self.assertEqual(self.scan([result(80)]), 1)
+        self.engine.start.assert_not_called()
+
+    def test_failed_pair_falls_back_to_original(self):
+        self.client._saved = None
+        self.assertEqual(self.scan([result(90, 403), {"youtube": {"code": 204}}, {}, {}, {}]), 5)
+        self.assertEqual(self.client._profile, "Standard")
+        self.assertFalse(self.client._settings.exists())
 
     def test_shutdown(self):
         self.client._close()
