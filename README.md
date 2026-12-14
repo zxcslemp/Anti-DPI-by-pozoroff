@@ -2,11 +2,9 @@
 
 Приложение для прямого подключения к YouTube и Discord. При первом включении оно подбирает профиль, а затем проверяет связь каждые 15 минут. Пока оба сервиса отвечают, фильтр продолжает работать без перезапуска.
 
-**[Скачать v0.6 для Windows x64 · ZIP](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/raw/main/downloads/Pozorof-Anti-DPI-Windows-x64-v0.6.zip)** · [SHA-256](downloads/Pozorof-Anti-DPI-Windows-x64-v0.6.sha256.txt)
+**[Скачать установщик v0.6 для Windows x64](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/releases/download/v0.6/Pozorof-Anti-DPI-Setup-x64.exe)** · [SHA-256](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/releases/download/v0.6/Pozorof-Anti-DPI-Setup-x64.exe.sha256.txt)
 
-Закройте предыдущую версию перед запуском v0.6.
-
-[Установщик предыдущей версии v0.5](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/releases/download/v0.5/Pozorof-Anti-DPI-Setup-x64.exe) содержит только четыре общих профиля.
+**[Портативная версия v0.6 для Windows x64 · ZIP](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/raw/main/downloads/Pozorof-Anti-DPI-Windows-x64-v0.6.zip)** · [SHA-256](downloads/Pozorof-Anti-DPI-Windows-x64-v0.6.sha256.txt)
 
 <img src="docs/window.png" width="530" alt="Окно Pozorof Anti-DPI с автоматическим выбором профиля и проверкой двух сервисов">
 
@@ -14,7 +12,7 @@
 
 ## Первый запуск
 
-1. Распакуйте ZIP целиком и запустите `PozorofAntiDPI.exe` из папки с `engine` и `_internal`. Сборка не подписана цифровой подписью.
+1. Закройте предыдущую версию. Запустите установщик и нажмите «Готово». Если выбрали ZIP, распакуйте архив целиком и запустите `PozorofAntiDPI.exe`. Обе сборки без цифровой подписи.
 2. Для сетевого драйвера WinDivert нужны права администратора. Интерфейс использует Microsoft Edge WebView2 Runtime.
 3. Оставьте режим «Авто», включите фильтр и дождитесь окончания проверки. При первом подборе возможны краткие перерывы связи.
 
