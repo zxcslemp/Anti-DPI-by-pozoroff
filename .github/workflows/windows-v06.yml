@@ -1,9 +1,7 @@
-name: Publish Windows v0.5
+name: Publish Windows v0.6
 on:
   push:
-    branches: [main]
-    paths: ['.github/workflows/windows-v05.yml', 'setup.nsi']
-  workflow_dispatch:
+    tags: ['v0.6']
 permissions:
   contents: write
 jobs:
@@ -17,8 +15,8 @@ jobs:
       - name: Build installer from verified portable package
         shell: pwsh
         run: |
-          $zip = 'downloads/Pozorof-Anti-DPI-Windows-x64-v0.5.zip'
-          if ((Get-FileHash $zip).Hash -ne 'ac019dcb74fc12d79641a0ce1b97d7a9a9bc527c2ca0dc52386e9d772d956ded') { throw 'Unexpected ZIP hash' }
+          $zip = 'downloads/Pozorof-Anti-DPI-Windows-x64-v0.6.zip'
+          if ((Get-FileHash $zip).Hash -ne '9b143c5a6d108f0a05dfe6108b4b91a41828b82785ed71b8f433e6b62542d101') { throw 'Unexpected ZIP hash' }
           Expand-Archive $zip payload
           if (!(Test-Path payload/Pozorof-Anti-DPI/PozorofAntiDPI.exe)) { throw 'Missing app' }
           $compiler = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
@@ -27,9 +25,9 @@ jobs:
           if ($LASTEXITCODE) { throw 'NSIS failed' }
           $exe = 'Pozorof-Anti-DPI-Setup-x64.exe'
           "$((Get-FileHash $exe).Hash.ToLower())  $exe" | Set-Content "$exe.sha256.txt" -Encoding ascii
-      - name: Publish v0.5
+      - name: Publish v0.6
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          gh release create v0.5 --verify-tag --latest --title "Pozorof Anti-DPI v0.5 для Windows" --notes-file release-v05.md Pozorof-Anti-DPI-Setup-x64.exe Pozorof-Anti-DPI-Setup-x64.exe.sha256.txt downloads/Pozorof-Anti-DPI-Windows-x64-v0.5.zip downloads/Pozorof-Anti-DPI-Windows-x64-v0.5.sha256.txt
+          gh release create v0.6 --verify-tag --latest --title "Pozorof Anti-DPI v0.6 для Windows" --notes-file release-v06.md Pozorof-Anti-DPI-Setup-x64.exe Pozorof-Anti-DPI-Setup-x64.exe.sha256.txt downloads/Pozorof-Anti-DPI-Windows-x64-v0.6.zip downloads/Pozorof-Anti-DPI-Windows-x64-v0.6.sha256.txt

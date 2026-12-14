@@ -2,6 +2,12 @@
 !include "MUI2.nsh"
 !include "x64.nsh"
 Name "Pozorof Anti-DPI"
+VIProductVersion "0.6.0.0"
+VIAddVersionKey "ProductName" "Pozorof Anti-DPI"
+VIAddVersionKey "FileDescription" "Pozorof Anti-DPI Setup"
+VIAddVersionKey "FileVersion" "0.6.0.0"
+VIAddVersionKey "ProductVersion" "0.6"
+VIAddVersionKey "LegalCopyright" "Pozorof"
 OutFile "Pozorof-Anti-DPI-Setup-x64.exe"
 InstallDir "$PROGRAMFILES64\Pozorof Anti-DPI"
 RequestExecutionLevel admin
@@ -29,7 +35,7 @@ Section
   CreateShortcut "$SMPROGRAMS\Pozorof Anti-DPI.lnk" "$INSTDIR\PozorofAntiDPI.exe"
   CreateShortcut "$DESKTOP\Pozorof Anti-DPI.lnk" "$INSTDIR\PozorofAntiDPI.exe"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\PozorofAntiDPI" "DisplayName" "Pozorof Anti-DPI"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\PozorofAntiDPI" "DisplayVersion" "0.5"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\PozorofAntiDPI" "DisplayVersion" "0.6"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\PozorofAntiDPI" "DisplayIcon" "$INSTDIR\PozorofAntiDPI.exe"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\PozorofAntiDPI" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
