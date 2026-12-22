@@ -2,13 +2,15 @@
 
 Приложение для прямого подключения к YouTube и Discord. При первом включении оно подбирает профиль, а затем проверяет связь каждые 15 минут. Пока оба сервиса отвечают, фильтр продолжает работать без перезапуска.
 
-**[Скачать установщик v0.6 для Windows x64](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/releases/download/v0.6/Pozorof-Anti-DPI-Setup-x64.exe)** · [SHA-256](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/releases/download/v0.6/Pozorof-Anti-DPI-Setup-x64.exe.sha256.txt)
+**[Скачать установщик v0.7 для Windows x64](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/releases/download/v0.7/Pozorof-Anti-DPI-Setup-x64.exe)** · [SHA-256](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/releases/download/v0.7/Pozorof-Anti-DPI-Setup-x64.exe.sha256.txt?download=1)
 
-**[Портативная версия v0.6 для Windows x64 · ZIP](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/raw/main/downloads/Pozorof-Anti-DPI-Windows-x64-v0.6.zip)** · [SHA-256](downloads/Pozorof-Anti-DPI-Windows-x64-v0.6.sha256.txt)
+**[Портативная версия v0.7 для Windows x64 · ZIP](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/releases/download/v0.7/Pozorof-Anti-DPI-Windows-x64-v0.7.zip)** · [SHA-256](https://github.com/zxcslemp/Anti-DPI-by-pozoroff/releases/download/v0.7/Pozorof-Anti-DPI-Windows-x64-v0.7.sha256.txt?download=1)
 
 <img src="docs/window.png" width="530" alt="Окно Pozorof Anti-DPI с автоматическим выбором профиля и проверкой двух сервисов">
 
-*На скриншоте показана v0.5 с демонстрационными значениями задержки.*
+[Светлая тема](docs/light.png) · На снимках показана v0.7 с демонстрационными результатами проверки.
+
+В v0.7 обновили оформление в стиле мини-приложения Pozorof VPN. Пиксельные шрифты Monocraft и Press Start 2P входят в сборку. Их лицензии находятся в папке `_internal/ui`.
 
 ## Первый запуск
 
@@ -20,7 +22,7 @@
 
 ## Как выбирается профиль
 
-В v0.6 доступны 16 вариантов. Четыре общих профиля используют один режим для обоих сервисов. В остальных 12 парах первым указан режим YouTube, вторым — Discord. Например, **Split / Standard** применяет Split для YouTube и Standard для Discord.
+Доступны 16 вариантов. Четыре общих профиля используют один режим для обоих сервисов. В остальных 12 парах первым указан режим YouTube, вторым — Discord. Например, **Split / Standard** применяет Split для YouTube и Standard для Discord.
 
 Если ни один общий профиль не подошёл, «Авто» собирает пары из успешных проверок каждого сервиса. Программа проверяет оба сайта ещё раз с выбранной парой и сохраняет её только при общем успехе. Если один из сайтов не ответил ни разу, лишних попыток перебора пар нет. Проверка HTTPS не гарантирует воспроизведение видео или работу голосового чата.
 
