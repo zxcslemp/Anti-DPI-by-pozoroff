@@ -5,11 +5,13 @@ const root = document.documentElement;
 try { root.dataset.theme = localStorage.getItem("pozorof-anti-dpi-theme") || "dark"; } catch {}
 $("theme").onclick = () => {
   root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  paintSky();
   try { localStorage.setItem("pozorof-anti-dpi-theme", root.dataset.theme); } catch {}
 };
 function render(s) {
   $("power").disabled = false;
   $("power").setAttribute("aria-checked", String(s.active));
+  root.dataset.active = String(s.active);
   $("state").textContent = s.active ? "Фильтр включён" : "Фильтр выключен";
   const list = $("profile");
   if (!list.options.length) {
@@ -68,3 +70,37 @@ window.addEventListener("pywebviewready", () => {
   refresh();
   setInterval(() => { if (!busy) refresh(); }, 1200);
 }, {once:true});
+
+// Pixel landscape, drawn locally so the application also works offline.
+function paintSky() {
+  const ctx = document.querySelector("canvas").getContext("2d");
+  const day = root.dataset.theme === "light";
+  const rect = (x,y,w,h,color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x,y,w,h);
+  };
+  const sky = ctx.createLinearGradient(0,0,0,62);
+  sky.addColorStop(0,day ? "#a4cafe" : "#182350");
+  sky.addColorStop(1,day ? "#ffe5ee" : "#b05d91");
+  rect(0,0,270,62,sky);
+  for (let i=0;i<75;i++) rect(i*73%269,i*i*7%47,1,1,"#ffffffbd");
+  for (let y=-7;y<=7;y++) {
+    const r = Math.round(Math.sqrt(51-y*y));
+    rect(171-r,15+y,2*r+1,1,day ? "#fff7cd" : "#ffe5b1");
+  }
+  for (let layer=0;layer<3;layer++) {
+    const shade = (day ? ["#a0b6df","#758bc0","#405383"] : ["#635182","#333866","#191c38"])[layer];
+    for (let x=0;x<270;x++) {
+      const y = Math.floor(39+layer*9+4*Math.sin(x/11+layer)+4*Math.cos(x/27));
+      rect(x,y,1,62,shade);
+      if (x%9) continue;
+      const h=10+(x*13+layer*5)%14;
+      for(let j=0;j<h;j++) {
+        const half=Math.floor(j*.16+(j%6)*.32);
+        rect(x-half,y-h+j,half*2+1,1,shade);
+        if(j%6===1) rect(x-half,y-h+j,half+1,1,day?"#eef8ff":"#aea3d9");
+      }
+    }
+  }
+}
+paintSky();

@@ -1,0 +1,51 @@
+name: Publish Windows v0.7
+on:
+  push:
+    tags: ['v0.7']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test and build the Windows application
+        shell: pwsh
+        run: |
+          python -m pip install pywebview==6.2.1 pyinstaller==6.22.3
+          if ($LASTEXITCODE) { throw 'Dependency installation failed' }
+          python anti_dpi_windows/test_auto.py
+          if ($LASTEXITCODE) { throw 'Tests failed' }
+          python -m PyInstaller --icon anti_dpi_windows/pozorof.ico --onedir --windowed --uac-admin --name PozorofAntiDPI --add-data "anti_dpi_windows/ui;ui" --add-data "web/assets/pozorof-favicon.png;brand" anti_dpi_windows/app.py
+          if ($LASTEXITCODE) { throw 'Build failed' }
+      - name: Package the application with the verified v0.6 engine
+        shell: pwsh
+        run: |
+          $base = 'downloads/Pozorof-Anti-DPI-Windows-x64-v0.6.zip'
+          if ((Get-FileHash $base).Hash -ne '9b143c5a6d108f0a05dfe6108b4b91a41828b82785ed71b8f433e6b62542d101') { throw 'Unexpected base archive' }
+          Expand-Archive $base previous
+          $app = 'payload/Pozorof-Anti-DPI'
+          New-Item -ItemType Directory -Path payload
+          Copy-Item dist/PozorofAntiDPI $app -Recurse
+          foreach ($folder in 'engine','licenses','third-party-source') {
+            Copy-Item "previous/Pozorof-Anti-DPI/$folder" $app -Recurse
+          }
+          Copy-Item README.md $app
+          $portable = 'Pozorof-Anti-DPI-Windows-x64-v0.7'
+          Compress-Archive $app "$portable.zip"
+          "$((Get-FileHash "$portable.zip").Hash.ToLower())  $portable.zip" | Set-Content "$portable.sha256.txt" -Encoding ascii
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
+          if (!(Test-Path $compiler)) { $compiler = (Get-Command makensis.exe).Source }
+          & $compiler /V2 setup.nsi
+          if ($LASTEXITCODE) { throw 'NSIS failed' }
+          $exe = 'Pozorof-Anti-DPI-Setup-x64.exe'
+          "$((Get-FileHash $exe).Hash.ToLower())  $exe" | Set-Content "$exe.sha256.txt" -Encoding ascii
+      - name: Publish Windows downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release create v0.7 --verify-tag --latest --title "Pozorof Anti-DPI v0.7 для Windows" --notes-file release-v07.md Pozorof-Anti-DPI-Setup-x64.exe Pozorof-Anti-DPI-Setup-x64.exe.sha256.txt Pozorof-Anti-DPI-Windows-x64-v0.7.zip Pozorof-Anti-DPI-Windows-x64-v0.7.sha256.txt

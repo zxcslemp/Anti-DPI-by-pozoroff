@@ -6,12 +6,12 @@
 <title>Pozorof Anti-DPI</title><link rel="stylesheet" href="app.css"></head>
 <body><div class="app">
 <header><div class="pywebview-drag-region"><svg viewBox="110 74 464 510"><defs><linearGradient id="p" x2=".65" y2="1"><stop stop-color="#f38aff"/><stop offset="1" stop-color="#ff708c"/></linearGradient></defs><path fill="url(#p)" fill-rule="evenodd" d="M116 210C138 145 294 62 429 125Q464 51 472 95Q474 108 464 147Q529 205 488 276L550 266C599 263 552 304 431 322C489 430 301 504 222 450C204 434 208 413 229 422Q312 458 386 409C281 424 227 308 210 400L185 516C170 575 127 612 134 529Q143 399 183 201C185 181 154 204 133 217Q112 229 116 210ZM219 313C292 278 422 314 444 239C465 148 267 105 241 192Q230 233 219 313ZM303 332C322 375 401 389 397 359C390 310 294 311 303 332Z"/></svg> Pozorof Anti-DPI</div>
-<button id="theme" title="Сменить тему"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button><u></u>
+<button id="theme" title="Сменить тему"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zM10 5h2v2h-2zM1 1h2v2H1zM9 1h2v2H9zM1 9h2v2H1zM9 9h2v2H9zM4 3h4v1h1v4H8v1H4V8H3V4h1z"/></svg><svg class="moon" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M6 1h2v2H6v5h2v2h5V8h2v3h-2v2h-2v1H5v-1H3v-2H1V5h2V3h3zM11 1h1v2h2v1h-2v2h-1V4H9V3h2z"/></svg></button><u></u>
 <button data-action="minimize" title="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button>
 <button data-action="size" title="Развернуть или восстановить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5z"/></svg></button>
-<button data-action="close" title="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header>
+<button data-action="close" title="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header><div class="lights" aria-hidden="true"></div>
 <main>
-<section><div><h1 id="state">Фильтр выключен</h1><p>Прямое подключение без смены IP</p></div>
+<section><canvas width="270" height="62" aria-hidden="true"></canvas><div><h1 id="state" aria-live="polite">Фильтр выключен</h1><p>Прямое подключение без смены IP</p></div>
 <button id="power" role="switch" aria-label="Фильтр" aria-checked="false" disabled></button></section>
 <div class="line"><label for="profile">Профиль</label><small id="current"></small><select id="profile" disabled></select></div>
 <div class="line"><h2>Сервисы</h2><button id="check" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v6h-6 M4 19v-6h6 M20 11a8 8 0 0 0-15-3 M4 13a8 8 0 0 0 15 3"/></svg> Проверить связь</button></div>
@@ -20,5 +20,5 @@
 <p id="info" role="status"></p><p id="notice" role="alert"></p>
 </main>
 <footer><button id="record" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h3"/></svg><span>Записать лог</span></button>
-<button id="logs" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Z"/></svg> Папка логов</button><small>v0.6</small></footer>
+<button id="logs" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Z"/></svg> Папка логов</button><small>v0.7</small></footer>
 </div><script src="app.js" defer></script></body></html>

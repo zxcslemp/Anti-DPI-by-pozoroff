@@ -42,7 +42,9 @@ def _document():
     def csp_hash(value):
         return base64.b64encode(hashlib.sha256(value.encode("utf-8")).digest()).decode("ascii")
 
-    css = css.replace("brand-font.woff2", data("russo-one.woff2", "font/woff2"))
+    for font in ("mini-mono.ttf", "mini-title.ttf"):
+        encoded = base64.b64encode((ui / font).read_bytes()).decode("ascii")
+        css = css.replace(font, "data:font/ttf;base64," + encoded)
     return (html.replace("brand-mark.png", data("pozorof-favicon.png", "image/png"))
             .replace("script-src 'self'; style-src 'self'",
                      f"script-src 'sha256-{csp_hash(script)}'; style-src 'sha256-{csp_hash(css)}'")
@@ -164,7 +166,7 @@ class App:
                     self._file = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=folder,
                         prefix=datetime.now().strftime("test-%Y%m%d-%H%M%S-"), suffix=".log", delete=False)
                     self._last_log = Path(self._file.name)
-                    self._record("start", version="0.6", profile=self._profile, active=self._engine.running, proxy=_system_proxy_enabled())
+                    self._record("start", version="0.7", profile=self._profile, active=self._engine.running, proxy=_system_proxy_enabled())
                 except (KeyError, OSError):
                     self._log_error = True
             elif not enabled:
@@ -415,8 +417,8 @@ def main():
             return
         installation = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
         app = App(installation / "engine")
-        window = webview.create_window(TITLE, html=_document(), js_api=app, width=530, height=514, frameless=True, easy_drag=False,
-                                       min_size=(470, 455), background_color="#101114", text_select=False)
+        window = webview.create_window(TITLE, html=_document(), js_api=app, width=550, height=548, frameless=True, easy_drag=False,
+                                       min_size=(470, 455), background_color="#1b1b24", text_select=False)
         window.events.closing += app._close
         try:
             webview.start(gui="edgechromium")
